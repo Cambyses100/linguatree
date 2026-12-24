@@ -1,18 +1,181 @@
-
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE html 
-     PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
-     "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html  xmlns='http://www.w3.org/1999/xhtml'>
+<!doctype html>
+<html lang="en">
 <head>
-<meta name="robots" content="noindex, nofollow"/>
-<meta http-equiv="Content-Language" content="en"/>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-<meta http-equiv="Refresh" content="0; URL=default.htm"/>
-<title>Family Tree</title>
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>The Shafe, Hayter, Philpott &amp; Weeden Archive — Christmas 2026</title>
+  <meta name="description" content="Private interactive family history presentation generated from Famtree7.gno." />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-</body>
+  <div id="app" class="app-shell">
+    <!-- Persistent Top-Left Focal Switcher -->
+    <div class="hud hud-top-left">
+      <div class="switcher-wrap">
+        <button id="focal-btn" class="pill pill-brand" type="button" aria-haspopup="listbox" aria-expanded="false" title="Switch focal person">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span id="focal-label">Oliver &amp; Anna</span>
+          <svg class="icon-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <path d="M3 4.5L6 7.5L9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div id="focal-menu" class="popover-menu hidden" role="listbox" aria-label="Choose focal chart person"></div>
+      </div>
+      <div class="edition-badge" id="edition-badge" title="Private Christmas 2026 edition">Christmas 2026</div>
+    </div>
 
+    <!-- Contextual Top-Center Sub-view Toggle -->
+    <div id="hud-top-center" class="hud hud-top-center"></div>
+
+    <!-- Persistent Top-Right Utility Controls -->
+    <div class="hud hud-top-right">
+      <button id="search-btn" class="pill pill-icon-label" type="button" title="Search people, places &amp; records (press /)">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10.7 10.7L14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="hide-sm">Search</span>
+        <kbd class="hide-md">/</kbd>
+      </button>
+      <button id="help-btn" class="pill pill-icon" type="button" aria-label="Evidence key and help" title="Evidence key &amp; shortcuts (?)">?</button>
+    </div>
+
+    <!-- Main View Stage -->
+    <main id="stage" class="stage" aria-live="polite"></main>
+
+    <!-- Persistent Bottom-Left 5-Tab Navigation Dock -->
+    <nav class="hud hud-bottom-left nav-dock" aria-label="Primary views">
+      <button class="nav-tab active" data-tab="tree" type="button">Tree</button>
+      <button class="nav-tab" data-tab="archive" type="button">Archive</button>
+      <button class="nav-tab" data-tab="timeline" type="button">Timeline</button>
+      <button class="nav-tab" data-tab="places" type="button">Places</button>
+      <button class="nav-tab" data-tab="summary" type="button">Summary</button>
+    </nav>
+
+    <!-- Contextual Bottom-Right Filters & Zoom Controls -->
+    <div id="hud-bottom-right" class="hud hud-bottom-right"></div>
+
+    <!-- Floating Tooltip -->
+    <div id="tooltip" class="tooltip hidden" role="tooltip"></div>
+
+    <!-- Slide-over Person Drawer -->
+    <aside id="person-drawer" class="drawer hidden" aria-label="Person details">
+      <div class="drawer-inner" id="person-drawer-content"></div>
+    </aside>
+
+    <!-- Slide-over Place Drawer -->
+    <aside id="place-drawer" class="drawer hidden" aria-label="Location details">
+      <div class="drawer-inner" id="place-drawer-content"></div>
+    </aside>
+
+    <!-- Global Search Modal -->
+    <div id="search-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Search family archive">
+      <div class="modal-card search-card">
+        <div class="search-input-row">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10.7 10.7L14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <input id="global-search-input" type="search" placeholder="Search 591 people, 100+ places, scans, or stories…" autocomplete="off" />
+          <button id="search-close" class="btn-ghost" type="button" aria-label="Close search">Esc</button>
+        </div>
+        <div id="global-search-results" class="search-results"></div>
+      </div>
+    </div>
+
+    <!-- Evidence Key & Shortcuts Modal -->
+    <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Evidence key and help">
+      <div class="modal-card help-card">
+        <div class="modal-header">
+          <h2>About This Archive &amp; Evidence Key</h2>
+          <button id="help-close" class="btn-icon" type="button" aria-label="Close">×</button>
+        </div>
+        <p class="modal-lead">
+          A private Christmas 2026 family edition generated read-only from <strong>Famtree7.gno</strong>,
+          local primary-source scans, and verified 2026 research dossiers.
+          Every finding keeps its honest evidential standing:
+        </p>
+        <div class="key-grid">
+          <div class="key-item">
+            <span class="ev-badge ev-documented">Documented fact</span>
+            <p>Verified directly from an original register, census, service packet, civil certificate, or published record.</p>
+          </div>
+          <div class="key-item">
+            <span class="ev-badge ev-reasoned">Reasoned conclusion</span>
+            <p>Strongly supported by converging records (e.g. shared addresses, ages, siblings), though no single document states it outright.</p>
+          </div>
+          <div class="key-item">
+            <span class="ev-badge ev-recollection">Family recollection</span>
+            <p>Valuable oral history shared by relatives, preserved faithfully while awaiting documentary corroboration.</p>
+          </div>
+          <div class="key-item">
+            <span class="ev-badge ev-hypothesis">Research hypothesis</span>
+            <p>A candidate link still under investigation (drawn with a dashed outline on the fan chart).</p>
+          </div>
+        </div>
+        <div class="lineage-legend">
+          <h3>Opening Fan Chart Branches (Oliver &amp; Anna)</h3>
+          <div class="legend-pills">
+            <span class="branch-chip b-shafe">Shafe · Suffolk &amp; Southwark</span>
+            <span class="branch-chip b-hayter">Hayter &amp; Kingdon · Exmoor &amp; London</span>
+            <span class="branch-chip b-philpott">Philpott &amp; Archer · Kent &amp; Wiltshire</span>
+            <span class="branch-chip b-weeden">Weeden &amp; Barclay · South London</span>
+            <span class="branch-chip b-brazil">Brazilian Lines · Max &amp; Yolanda view</span>
+          </div>
+        </div>
+        <div class="shortcuts-row">
+          <span><kbd>/</kbd> Search</span>
+          <span><kbd>←</kbd> <kbd>→</kbd> Lightbox pages</span>
+          <span><kbd>Esc</kbd> Close drawer / modal</span>
+          <span>Scroll wheel to zoom · Drag to pan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dark-Mode Document Lightbox -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Document viewer">
+      <div class="lightbox-stage">
+        <div class="lightbox-toolbar-top">
+          <div class="lightbox-doc-meta">
+            <span id="lb-collection" class="lb-kicker"></span>
+            <h2 id="lb-title"></h2>
+          </div>
+          <div class="lb-top-actions">
+            <button id="lb-toggle-panel" class="lb-btn lb-btn-toggle" type="button" title="Hide or show notes">Notes</button>
+            <button id="lb-zoom-out" class="lb-btn" type="button" title="Zoom out">−</button>
+            <span id="lb-zoom-label" class="lb-zoom-label">100%</span>
+            <button id="lb-zoom-in" class="lb-btn" type="button" title="Zoom in">+</button>
+            <button id="lb-zoom-fit" class="lb-btn" type="button" title="Fit to screen">Fit</button>
+            <button id="lb-close" class="lb-btn lb-btn-close" type="button" aria-label="Close document">×</button>
+          </div>
+        </div>
+        <div id="lb-canvas" class="lightbox-canvas">
+          <img id="lb-img" alt="" draggable="false" />
+        </div>
+        <div id="lb-pager" class="lightbox-pager hidden">
+          <button id="lb-prev" class="lb-btn" type="button">← Previous page</button>
+          <span id="lb-page-label">Page 1 of 33</span>
+          <button id="lb-next" class="lb-btn" type="button">Next page →</button>
+        </div>
+      </div>
+      <aside class="lightbox-panel">
+        <div class="lb-tabs" role="tablist">
+          <button class="lb-tab active" data-lbtab="details" type="button">Details &amp; Links</button>
+          <button class="lb-tab" data-lbtab="transcription" type="button">Transcription &amp; Notes</button>
+        </div>
+        <div id="lb-panel-body" class="lb-panel-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Local offline-ready data bundle (no fetch / no CORS issues on file://) -->
+  <script src="data/family-data.js"></script>
+  <script src="js/tree-view.js"></script>
+  <script src="js/archive-view.js"></script>
+  <script src="js/timeline-view.js"></script>
+  <script src="js/places-view.js"></script>
+  <script src="js/summary-view.js"></script>
+  <script src="js/app.js"></script>
+</body>
 </html>
