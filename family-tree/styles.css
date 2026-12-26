@@ -499,6 +499,75 @@ button, input, select {
   border-radius: 50%;
 }
 
+/* ============================================================================
+   View 1B: Full Family Tree Diagram
+   ============================================================================ */
+.ft-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  cursor: grab;
+  touch-action: none;
+}
+.ft-viewport.dragging { cursor: grabbing; }
+.ft-svg { display: block; user-select: none; }
+.ft-era-label {
+  fill: rgba(28, 25, 23, 0.32);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.ft-branch-banner {
+  font-family: var(--sans);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.ft-card {
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+.ft-card:hover .ft-card-bg {
+  stroke: var(--ink) !important;
+  stroke-width: 1.8px !important;
+}
+.ft-card.dimmed { opacity: 0.18; }
+.ft-quick-jump {
+  position: fixed;
+  bottom: 70px;
+  left: 20px;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: min(760px, calc(100vw - 260px));
+}
+.ft-minimap {
+  position: fixed;
+  bottom: 70px;
+  right: 20px;
+  z-index: 30;
+  width: 208px;
+  height: 82px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+}
+.ft-minimap svg { display: block; border-radius: 8px; }
+
 /* Directory sub-view */
 .scroll-view {
   width: 100%;
@@ -1598,7 +1667,7 @@ button, input, select {
   .lightbox.panel-collapsed .lightbox-panel { border-top-width: 0; visibility: hidden; }
   .lightbox-panel { border-left: 0; border-top: 1px solid var(--lb-border); }
   .lb-btn-toggle { display: inline-flex; align-items: center; }
-  .hide-md, .edition-badge, .branch-legend-bar { display: none !important; }
+  .hide-md, .edition-badge, .branch-legend-bar, .ft-minimap { display: none !important; }
   .story-row { grid-template-columns: 1fr; gap: 6px; }
   .key-grid { grid-template-columns: 1fr; }
   .stat-strip { grid-template-columns: repeat(2, 1fr); }
@@ -1641,16 +1710,17 @@ button, input, select {
   .collateral-strip::-webkit-scrollbar { display: none; }
   .collateral-strip > span { display: none; }
   .collateral-chip { flex: 0 0 auto; padding: 6px 11px; font-size: 11.5px; }
-  .map-quick-jump {
+  .map-quick-jump, .ft-quick-jump {
     bottom: calc(110px + env(safe-area-inset-bottom));
     left: 10px;
     right: 10px;
+    max-width: none;
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
-  .map-quick-jump::-webkit-scrollbar { display: none; }
+  .map-quick-jump::-webkit-scrollbar, .ft-quick-jump::-webkit-scrollbar { display: none; }
   .drawer {
     top: 44px;
     left: 0;

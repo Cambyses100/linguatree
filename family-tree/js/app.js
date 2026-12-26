@@ -379,6 +379,7 @@
         <div class="drawer-lifespan">${esc(lifespan(p))}</div>
         <div class="drawer-actions">
           <button type="button" class="btn-small" id="pd-center">Centre fan chart</button>
+          ${!p.isLegend && p.pos ? `<button type="button" class="btn-small" id="pd-locate">Locate on Full Tree</button>` : ""}
           ${docs.length ? `<button type="button" class="btn-small" id="pd-first-doc">Open first scan (${docs.length})</button>` : ""}
         </div>
       </div>
@@ -397,6 +398,13 @@
       state.treeZoom = 1; state.treeTx = 0; state.treeTy = 0;
       updateFocalLabel();
       closePersonDrawer();
+      switchTab("tree");
+    });
+    personDrawerContent.querySelector("#pd-locate")?.addEventListener("click", () => {
+      state.fullTreeFocusId = p.id;
+      state.fullTreePendingFocus = p.id;
+      state.treeSubView = "full";
+      if (window.innerWidth <= 900) closePersonDrawer();
       switchTab("tree");
     });
     personDrawerContent.querySelector("#pd-first-doc")?.addEventListener("click", () => openLightbox(docs[0].id));
@@ -565,7 +573,7 @@
         ${data.documents.filter((d) => d.highlight).slice(0, 6).map((d) => `<button type="button" class="sr-row" data-doc="${d.id}"><strong>${esc(d.title)}</strong><span>${d.year || "Scan"}</span></button>`).join("")}
       `;
     } else {
-      const people = Object.values(data.individuals).filter((p) => `${p.name} ${p.last} ${p.birthDate} ${p.comment}`.toLowerCase().includes(q)).slice(0, 10);
+      const people = Object.values(data.individuals).filter((p) => !p.isLegend && `${p.name} ${p.last} ${p.birthDate} ${p.comment}`.toLowerCase().includes(q)).slice(0, 10);
       const places = Object.values(data.places).filter((pl) => `${pl.name} ${pl.rawName} ${pl.note}`.toLowerCase().includes(q)).slice(0, 6);
       const docs = data.documents.filter((d) => `${d.title} ${d.summary} ${d.transcription}`.toLowerCase().includes(q)).slice(0, 6);
       const stories = data.stories.filter((s) => `${s.title} ${s.subtitle} ${s.body}`.toLowerCase().includes(q)).slice(0, 5);
@@ -654,7 +662,11 @@
 
   // Boot
   const initHash = (location.hash || "").replace("#", "");
-  if (["tree", "archive", "timeline", "places", "summary"].includes(initHash)) {
+  if (initHash === "fulltree") {
+    state.activeTab = "tree";
+    state.treeSubView = "full";
+    document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === "tree"));
+  } else if (["tree", "archive", "timeline", "places", "summary"].includes(initHash)) {
     state.activeTab = initHash;
     document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === initHash));
   }

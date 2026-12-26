@@ -89,6 +89,7 @@
     const events = [];
 
     Object.values(data.individuals).forEach((p) => {
+      if (p.isLegend) return;
       if (branch !== "all" && p.branch !== branch) return;
       if (p.birthYear) {
         events.push({

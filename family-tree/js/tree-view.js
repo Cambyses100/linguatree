@@ -490,7 +490,7 @@
 
   function renderDirectoryView(container, ctx) {
     const { data, state, app } = ctx;
-    const all = Object.values(data.individuals);
+    const all = Object.values(data.individuals).filter((p) => !p.isLegend);
     const filterBranch = state.dirBranch || "all";
     const filterEv = state.dirEv || "all";
     const q = (state.dirQuery || "").trim().toLowerCase();
@@ -582,10 +582,12 @@
     render(container, ctx) {
       const { state, app } = ctx;
       const mode = state.treeSubView || "fan";
+      const realCount = ctx.data.meta.stats.individuals;
       ctx.topCenter.innerHTML = `
         <div class="segmented" role="tablist">
           <button class="seg-btn${mode === "fan" ? " active" : ""}" data-m="fan" type="button">Fan Chart</button>
-          <button class="seg-btn${mode === "directory" ? " active" : ""}" data-m="directory" type="button">Directory (${ctx.data.meta.stats.individuals})</button>
+          <button class="seg-btn${mode === "full" ? " active" : ""}" data-m="full" type="button">Full Tree</button>
+          <button class="seg-btn${mode === "directory" ? " active" : ""}" data-m="directory" type="button">Directory (${realCount})</button>
         </div>
       `;
       ctx.topCenter.querySelectorAll(".seg-btn").forEach((b) => {
@@ -594,7 +596,8 @@
           app.render();
         });
       });
-      if (mode === "directory") renderDirectoryView(container, ctx);
+      if (mode === "full" && window.FullTreeView) window.FullTreeView.render(container, ctx);
+      else if (mode === "directory") renderDirectoryView(container, ctx);
       else renderFanView(container, ctx);
     },
   };
